@@ -1,0 +1,150 @@
+<!-- 
+Un moyen compact de générer une page A4 en orientation paysage avec 16 étiquettes de 74mm x 52mm chacune,
+incluant un pictogramme optionnel et un texte ajusté pour remplir l'espace disponible. 
+-->
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Générateur d'étiquettes</title>
+
+<!-- CSS pour la mise en page -->
+<style>
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+body {
+  font-family: Arial, sans-serif;   /* Style du texte */
+}
+
+/* Zone d'entrée du texte/pictogramme */
+.controls {
+  margin-bottom: 15px;
+}
+
+/* Conteneur des étiquettes */
+.sheet {
+  display: grid;
+  grid-template-columns: repeat(4, 74mm);
+  grid-template-rows: repeat(4, 52mm);
+}
+
+/* Zone de texte de chaque étiquette */
+.label {
+  border: 1px solid #000;
+  position: relative;
+  padding: 5mm;
+  box-sizing: border-box;
+  overflow: hidden;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+/* Étiquette avec pictogramme (facultatif) */
+.label.with-icon {
+  padding-left: 18mm;
+}
+
+/* Pictogramme de l'étiquette */
+.icon {
+  position: absolute;
+  top: 5mm;
+  left: 5mm;
+  width: 10mm;
+  height: 10mm;
+  object-fit: contain;
+}
+
+/* Texte de l'étiquette (utilise l'espace attribué par .label) */
+.text {
+  width: 100%;
+  height: 100%;
+  font-size: 18pt;
+  line-height: 1.2;
+  word-break: break-word;
+}
+
+/* Choisir un mode d'impression ne laissant que la grille d'étiquettes */
+@media print {
+  .controls {
+    display: none;
+  }
+
+  body {
+    margin: 0;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- Zone de contrôle pour entrer le texte et le pictogramme -->
+<div class="controls">
+  <label>Texte de l'étiquette :</label><br>
+  <textarea id="textInput" rows="4" cols="60"></textarea><br><br>
+
+  <label>Pictogramme (optionnel) :</label>
+  <input type="file" id="iconInput" accept="image/*"><br><br>
+
+  <button onclick="generate()">Générer la page</button>
+</div>
+
+<!-- Conteneur des étiquettes générées -->
+<div id="sheet" class="sheet"></div>
+
+<!-- JavaScript pour générer les étiquettes et ajuster le texte -->
+<script>
+
+/* Fonction pour générer les étiquettes */
+function generate() {
+  const sheet = document.getElementById("sheet");
+  sheet.innerHTML = "";
+
+  const text = document.getElementById("textInput").value;
+  const iconFile = document.getElementById("iconInput").files[0];
+
+  for (let i = 0; i < 16; i++) {
+    const label = document.createElement("div");
+    label.className = "label";
+
+    if (iconFile) {
+      label.classList.add("with-icon");
+      const img = document.createElement("img");
+      img.className = "icon";
+      img.src = URL.createObjectURL(iconFile);
+      label.appendChild(img);
+    }
+
+    const textDiv = document.createElement("div");
+    textDiv.className = "text";
+    textDiv.innerText = text;
+    label.appendChild(textDiv);
+
+    sheet.appendChild(label);
+    fitText(textDiv);
+  }
+}
+
+/* Fonction pour ajuster la taille du texte afin qu'il tienne dans l'étiquette */
+function fitText(element) {
+  let size = 22;
+  element.style.fontSize = size + "pt";
+
+  while (
+    (element.scrollHeight > element.clientHeight ||
+     element.scrollWidth > element.clientWidth) &&
+    size > 6
+  ) {
+    size--;
+    element.style.fontSize = size + "pt";
+  }
+}
+</script>
+
+</body>
+</html>
